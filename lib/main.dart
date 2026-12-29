@@ -420,7 +420,7 @@ class _IrcChatScreenState extends State<IrcChatScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               scrollDirection: Axis.horizontal,
               itemCount: _channels.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              separatorBuilder: (_, _) => const SizedBox(width: 6),
               itemBuilder: (_, i) {
                 final ch = _channels[i];
                 return ChoiceChip(
