@@ -1,0 +1,36 @@
+name: Scaffold Basic Flutter Project
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'Flutter package name (lowercase, underscores)'
+        required: true
+        default: 'pocket_irc'
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Generate basic Flutter project structure
+        run: |
+          flutter create --org com.jeremy --project-name ${{ github.event.inputs.app_name }} .
+
+      - name: Commit and push project structure
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add .
+          git commit -m "Initialize basic Flutter project structure"
+          git push
