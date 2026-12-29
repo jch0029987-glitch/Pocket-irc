@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const IrcClientApp());
 
@@ -11,7 +11,7 @@ class IrcClientApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'IRC Client',
+      title: 'Pocket IRC',
       theme: ThemeData.dark(useMaterial3: true),
       home: const ConnectScreen(),
     );
@@ -269,7 +269,7 @@ class _IrcChatScreenState extends State<IrcChatScreen> {
         _sendRaw('PASS ${widget.config.serverPassword}');
       }
       _sendRaw('NICK $_nick');
-      _sendRaw('USER $_nick 0 * :Flutter IRC');
+      _sendRaw('USER $_nick 0 * :Pocket IRC');
 
       _sub = utf8.decoder
           .bind(socket)
