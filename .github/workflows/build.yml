@@ -27,16 +27,38 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Verify zero-dependency pubspec & analyze
+      - name: Resolve dependencies & analyze
         run: |
           flutter pub get
           flutter analyze
+
+      - name: Decode and verify Android keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/pocket_irc.jks
+            cat <<EOF > android/key.properties
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=pocket_irc.jks
+          EOF
+            keytool -list -keystore android/app/pocket_irc.jks -storepass "$STORE_PASSWORD" | grep -q "${KEY_ALIAS:-pocket_irc}"
+          fi
 
       - name: Build debug APK (fast smoke test)
         run: flutter build apk --debug
 
       - name: Build release APK
         run: flutter build apk --release
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f android/key.properties android/app/pocket_irc.jks
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
@@ -46,4 +68,3 @@ jobs:
             build/app/outputs/flutter-apk/app-debug.apk
             build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-

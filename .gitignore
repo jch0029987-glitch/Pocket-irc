@@ -46,3 +46,16 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Android signing & keystores
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+android/key.properties
+android/app/pocket_irc.jks
+
+# Local machine overrides
+local.properties
+android/local.properties
